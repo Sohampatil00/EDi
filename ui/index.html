@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153b31">
+  <title>Credential Studio · EDI Group C18</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i></span><div><strong>Credential Studio</strong><small>EDI Group C18</small></div></div>
+    <div class="top-actions">
+      <span class="network"><i></i> <span id="network-label">Connecting to Hardhat</span></span>
+      <button class="quiet" type="button" data-action="reset" disabled><span aria-hidden="true">↻</span> Reset demo</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2 class="label">Demo flow</h2>
+      <nav aria-label="Credential workflow">
+        <button class="step active" type="button" data-stage="0" aria-current="step"><span class="step-index">01</span><span><strong>Accreditation</strong><small>Approve the issuer</small></span></button>
+        <button class="step" type="button" data-stage="1" disabled><span class="step-index">02</span><span><strong>Issuance</strong><small>Sign the degree</small></span></button>
+        <button class="step" type="button" data-stage="2" disabled><span class="step-index">03</span><span><strong>Presentation</strong><small>Share and verify</small></span></button>
+      </nav>
+      <div class="registry">
+        <span class="label">Issuer registry</span>
+        <code id="registry-address" title="">—</code>
+        <small>Local chain · 31337</small>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="hero">
+        <div>
+          <h1>Degree credentials</h1>
+          <p>Approve a college, issue a digital degree, and verify only the details the student chooses to share.</p>
+        </div>
+        <div class="hero-pattern" aria-hidden="true"><i></i><i></i><i></i></div>
+      </section>
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <div class="columns">
+        <div class="main-column">
+          <section class="card stage-card" data-panel="0" aria-labelledby="approve-title">
+            <div class="card-heading"><div><h2 tabindex="-1" id="approve-title">Approve the issuer</h2><p>Two of three accreditation authorities must approve the college.</p></div></div>
+            <div class="votes" aria-label="Authority votes">
+              <div><span class="vote-symbol" aria-hidden="true">A</span><span><strong>Authority A</strong><small>Accreditation board</small></span><span class="vote-status" data-vote-status="0">Pending</span></div>
+              <div><span class="vote-symbol" aria-hidden="true">B</span><span><strong>Authority B</strong><small>Academic council</small></span><span class="vote-status" data-vote-status="1">Pending</span></div>
+              <div><span class="vote-symbol" aria-hidden="true">C</span><span><strong>Authority C</strong><small>University senate</small></span><span class="vote-status" data-vote-status="2">Pending</span></div>
+            </div>
+            <div class="card-footer"><span id="vote-count">0 of 2 approvals required</span><button class="primary" type="button" data-action="approve" disabled>Approve as Authority A <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="card stage-card" data-panel="1" aria-labelledby="issue-title" hidden>
+            <div class="card-heading"><div><h2 tabindex="-1" id="issue-title">Issue the degree</h2><p>The trusted college signs a sample credential for the student.</p></div></div>
+            <dl class="degree-details">
+              <div><dt>Degree</dt><dd>B.Tech</dd></div>
+              <div><dt>Branch</dt><dd>Computer Engineering</dd></div>
+              <div><dt>Graduation year</dt><dd>2026</dd></div>
+              <div><dt>CGPA</dt><dd>9.12</dd></div>
+            </dl>
+            <div class="card-footer"><span id="issue-note">University degree credential</span><button class="primary" data-action="issue" type="button" disabled>Issue credential <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="card stage-card" data-panel="2" aria-labelledby="present-title" hidden>
+            <div class="card-heading"><div><h2 tabindex="-1" id="present-title">Choose what to share</h2><p>The verifier always sees the student DID. Select the other fields to reveal.</p></div></div>
+            <fieldset class="disclosure" id="disclosure">
+              <legend class="sr-only">Fields to disclose</legend>
+              <label><input type="checkbox" value="degree" checked><span>Degree</span></label>
+              <label><input type="checkbox" value="branch"><span>Branch</span></label>
+              <label><input type="checkbox" value="graduationYear" checked><span>Graduation year</span></label>
+              <label><input type="checkbox" value="cgpa"><span>CGPA</span></label>
+            </fieldset>
+            <div class="card-footer"><span>Uses a fresh verifier nonce</span><button class="primary" type="button" data-action="verify" disabled>Present and verify <span aria-hidden="true">→</span></button></div>
+          </section>
+
+          <section class="card scenarios" aria-labelledby="scenario-title">
+            <div class="card-heading"><div><h2 id="scenario-title">Rejection scenarios</h2><p id="scenario-help">Verify a presentation to try these checks.</p></div></div>
+            <div class="scenario-grid">
+              <button type="button" data-action="tamper" disabled>Edit the credential <span aria-hidden="true">↗</span></button>
+              <button type="button" data-action="untrusted" disabled>Use an unregistered issuer <span aria-hidden="true">↗</span></button>
+              <button type="button" data-action="replay" disabled>Replay with a new nonce <span aria-hidden="true">↗</span></button>
+              <button type="button" class="danger" data-action="revoke" disabled>Revoke credential <span aria-hidden="true">↗</span></button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="side-column">
+          <section class="card status-card" aria-labelledby="status-title">
+            <div class="card-heading"><h2 id="status-title">Registry state</h2></div>
+            <dl class="status-list">
+              <div><dt>Issuer trust</dt><dd id="trust" class="status-tag">Pending</dd></div>
+              <div><dt>Approvals</dt><dd id="approvals">0 / 2</dd></div>
+              <div><dt>Credential</dt><dd id="credential-state">Not issued</dd></div>
+              <div><dt>Status list CID</dt><dd><code id="cid">—</code></dd></div>
+            </dl>
+            <details>
+              <summary>View identities</summary>
+              <dl class="identities"><dt>Issuer DID</dt><dd><code id="issuer-did"></code></dd><dt>Student DID</dt><dd><code id="holder-did"></code></dd></dl>
+            </details>
+          </section>
+          <section class="card receipt" aria-labelledby="receipt-title">
+            <div class="card-heading"><h2 tabindex="-1" id="receipt-title">Verifier receipt</h2></div>
+            <div id="receipt-body" aria-live="polite" aria-atomic="true">
+              <p class="receipt-empty" id="receipt-empty">The result and the claims shared with the verifier will appear here.</p>
+              <div id="receipt-result" hidden>
+                <div class="receipt-line"><strong id="scenario"></strong><code id="reason" class="status-tag"></code></div>
+                <dl id="revealed"></dl>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

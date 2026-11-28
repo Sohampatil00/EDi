@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDI C18 · Credential presentation</title>
+  <link rel="stylesheet" href="/presentation.css">
+  <script src="/presentation.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="identity"><strong>EDI Group C18</strong><span>Verifiable credentials</span></div>
+    <div class="progress">
+      <span id="progress-label">Preparing the demo</span>
+      <nav id="steps" aria-label="Demo steps"></nav>
+    </div>
+    <div class="controls">
+      <button id="back" type="button" disabled>← Back</button>
+      <button id="next" type="button" class="primary" disabled>Next →</button>
+      <button id="reset" type="button" disabled>Reset</button>
+    </div>
+  </header>
+  <main>
+    <nav class="tabs" aria-label="Presentation views">
+      <button type="button" class="selected" data-tab="demo" aria-pressed="true">Demo</button>
+      <button type="button" data-tab="results" aria-pressed="false">Results</button>
+      <button type="button" data-tab="reality" aria-pressed="false">Real vs simulated</button>
+    </nav>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="demo" class="demo">
+      <aside class="architecture-column" id="architecture-column">
+        <section class="card architecture" aria-labelledby="architecture-title">
+          <h2 id="architecture-title">Architecture</h2>
+          <svg id="diagram" viewBox="0 0 420 353" role="img" aria-label="Authorities vote on the registry. Issuer signs to holder. Holder presents to verifier. Verifier checks the registry and status-list store.">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#657f87"/></marker>
+              <marker id="active-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#086b63"/></marker>
+            </defs>
+            <g class="edges">
+              <path data-edge="votes" d="M177 29 H218"/>
+              <path data-edge="issuer-registry" d="M321 106 V64"/>
+              <path data-edge="issuer-store" d="M386 161 V209"/>
+              <path data-edge="issue" d="M218 132 H179"/>
+              <path data-edge="present" d="M91 160 V209"/>
+              <path data-edge="verify-store" d="M177 241 H218"/>
+              <path data-edge="verify-registry" d="M177 225 H199 V49 H218"/>
+            </g>
+            <g data-node="authorities"><rect x="5" y="3" width="172" height="55" rx="8"/><text x="91" y="34">Authorities</text></g>
+            <g data-node="registry"><rect x="220" y="3" width="195" height="59" rx="8"/><text x="317" y="25">Registry (chain)</text><text class="sub" x="317" y="46">in-process Hardhat chain</text></g>
+            <g data-node="issuer"><rect x="220" y="106" width="195" height="55" rx="8"/><text x="317" y="137">Issuer</text></g>
+            <g data-node="holder"><rect x="5" y="106" width="172" height="55" rx="8"/><text x="91" y="137">Holder wallet</text></g>
+            <g data-node="verifier"><rect x="5" y="211" width="172" height="58" rx="8"/><text x="91" y="244">Verifier</text></g>
+            <g data-node="store"><rect x="220" y="211" width="195" height="58" rx="8"/><text x="317" y="233">Status-list store</text><text class="sub" x="317" y="254">local stand-in for IPFS</text></g>
+            <g data-node="zk" class="future"><rect x="5" y="297" width="410" height="53" rx="8"/><text x="210" y="328">ZK proofs (future work)</text></g>
+            <g id="edge-dots" aria-hidden="true"></g>
+          </svg>
+        </section>
+        <section class="card bit-card" aria-labelledby="bit-title">
+          <h2 id="bit-title">Status-list window</h2>
+          <p id="bit-caption" class="muted"></p>
+          <div id="bit-grid" role="img"></div>
+          <p id="bit-state"></p>
+        </section>
+      </aside>
+      <section class="story card" aria-labelledby="step-title">
+        <p class="eyebrow" id="step-label">Demo sequence</p>
+        <h1 id="step-title" tabindex="-1">Loading</h1>
+        <p id="plain"></p>
+        <div class="why"><strong>Why it matters</strong><p id="why"></p></div>
+        <div class="glossary" aria-label="Glossary" id="glossary"></div>
+      </section>
+      <div class="live">
+        <section class="card chain" aria-labelledby="chain-title">
+          <h2 id="chain-title">Chain state</h2>
+          <div class="chain-fields">
+            <div><h3>Authority votes</h3><div id="votes"></div></div>
+            <div><h3>Trusted issuers</h3><ul id="trusted"></ul></div>
+            <div><h3>Status-list CID</h3><code id="cid" title="">—</code></div>
+          </div>
+          <div class="txs"><h3>Transaction log</h3><ul id="tx-log"></ul></div>
+        </section>
+        <section class="card inspector" aria-labelledby="inspector-title">
+          <h2 id="inspector-title">Credential inspector</h2>
+          <p id="no-credential" class="muted">The degree appears after it is issued.</p>
+          <div id="credential" hidden>
+            <div class="inspector-columns">
+              <div><h3>In the student’s wallet</h3><dl id="wallet-claims"></dl></div>
+              <div><h3>What the verifier received</h3><dl id="received-claims"></dl></div>
+            </div>
+            <p id="holder-id" class="holder-id" hidden>Student DID is shared with the presentation.</p>
+            <p class="muted metadata" id="metadata" title="">Issuer, dates and status index remain visible.</p>
+          </div>
+        </section>
+        <section class="card verification" aria-labelledby="verification-heading">
+          <h2 id="verification-heading">Verifier checklist</h2>
+          <p id="waiting" class="muted">Checks start when the student presents the credential.</p>
+          <div id="verification" hidden>
+            <div id="verdict" class="verdict" aria-live="polite"></div>
+            <ol id="checks"></ol>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="free-play" class="card free-play" aria-labelledby="try-title" hidden>
+      <h2 id="try-title">Try it yourself</h2>
+      <fieldset id="reveal">
+        <legend class="sr-only">Fields to share</legend>
+        <label><input type="checkbox" value="degree" checked> Degree</label>
+        <label><input type="checkbox" value="branch"> Branch</label>
+        <label><input type="checkbox" value="graduationYear" checked> Graduation year</label>
+        <label><input type="checkbox" value="cgpa"> CGPA</label>
+      </fieldset>
+      <label class="tamper"><input id="tamper" type="checkbox"> Tamper with it</label>
+      <button id="try-verify" class="primary" type="button">Present &amp; verify</button>
+      <button id="try-revoke" type="button">Revoke now</button>
+    </section>
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="results-layout">
+        <section class="card">
+          <h1 id="results-title">Revocation gas</h1>
+          <p id="gas-title" class="muted"></p>
+          <div id="gas-chart"></div>
+          <div id="ratios" class="ratios"></div>
+          <p class="takeaway">One CID write per list update. Mapping writes grow with each credential.</p>
+        </section>
+        <div class="results-tables">
+          <section class="card" id="write-table"></section>
+          <section class="card" id="size-table"></section>
+          <section class="card" id="latency-tables"></section>
+        </div>
+      </div>
+    </section>
+    <section id="reality" hidden aria-labelledby="reality-title">
+      <div class="card">
+        <h1 id="reality-title">What the prototype demonstrates</h1>
+        <table class="reality-table">
+          <thead><tr><th scope="col">Built and working</th><th scope="col">Simplified or not built</th></tr></thead>
+          <tbody>
+            <tr><td>Issuer registry with 2-of-3 authority approval</td><td>Local DID resolver without on-chain key rotation</td></tr>
+            <tr><td>DID-signed credentials</td><td>Local content-addressed store in place of IPFS</td></tr>
+            <tr><td>Selective disclosure of degree claims</td><td>Hand-written SD-JWT-style mechanism</td></tr>
+            <tr><td>Bitstring Status List encoding</td><td>Encoded list bytes without a signed W3C status credential</td></tr>
+            <tr><td>On-chain pointer to the current status list</td><td>Zero-knowledge proofs are future work</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <aside id="notes" class="notes card" hidden aria-label="Presenter notes">
+      <strong>Presenter notes</strong><p id="say"></p>
+    </aside>
+  </main>
+</body>
+</html>
